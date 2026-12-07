@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Ensure valid Flutter Android v2 project files & Gradle compatibility
+      - name: Ensure valid Flutter Android v2 project files
         run: |
           flutter create --platforms=android --org com.isan.chordpro --project-name chordpro .
           cat << 'MANIFEST' > android/app/src/main/AndroidManifest.xml
@@ -61,35 +61,39 @@ jobs:
           </manifest>
           MANIFEST
 
-          cat << 'GRADLE' > android/build.gradle
-          allprojects {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
+          mkdir -p android/app/src/main/kotlin/com/isan/chordpro
+          cat << 'KOTLIN' > android/app/src/main/kotlin/com/isan/chordpro/MainActivity.kt
+          package com.isan.chordpro
 
-          rootProject.buildDir = "../build"
-          subprojects {
-              project.buildDir = "${rootProject.buildDir}/${project.name}"
-              afterEvaluate { project ->
-                  if (project.hasProperty("android")) {
-                      project.android {
-                          if (compileSdkVersion == null) {
-                              compileSdkVersion 34
+          import android.view.WindowManager
+          import io.flutter.embedding.android.FlutterActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          import io.flutter.plugin.common.MethodChannel
+
+          class MainActivity : FlutterActivity() {
+              private val channelName = "com.isan.chordpro/screen"
+
+              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+                  super.configureFlutterEngine(flutterEngine)
+                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+                      .setMethodCallHandler { call, result ->
+                          if (call.method == "setKeepScreenOn") {
+                              val enabled = call.argument<Boolean>("enabled") ?: false
+                              runOnUiThread {
+                                  if (enabled) {
+                                      window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                                  } else {
+                                      window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                                  }
+                              }
+                              result.success(null)
+                          } else {
+                              result.notImplemented()
                           }
                       }
-                  }
               }
           }
-          subprojects {
-              project.evaluationDependsOn(":app")
-          }
-
-          tasks.register("clean", Delete) {
-              delete rootProject.buildDir
-          }
-          GRADLE
+          KOTLIN
 
       - name: Build Release APK
         run: flutter build apk --release --split-per-abi

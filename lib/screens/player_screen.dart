@@ -1,6 +1,6 @@
 import "dart:async";
 import "package:flutter/material.dart";
-import "package:wakelock_plus/wakelock_plus.dart";
+import "package:flutter/services.dart";
 import "../models/song_model.dart";
 import "../services/chord_transposer.dart";
 import "../widgets/three_chord_boxes.dart";
@@ -54,9 +54,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _threeBoxesEnabled = widget.settings.threeBoxesEnabled;
     _savedOffline = widget.isSavedOffline;
 
-    if (widget.settings.keepScreenAwake) {
-      WakelockPlus.enable();
-    }
+    _setKeepScreenOn(widget.settings.keepScreenAwake);
     _scrollCtrl.addListener(_onScroll);
   }
 
@@ -134,10 +132,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return seq;
   }
 
+
+  static const MethodChannel _screenChannel = MethodChannel("com.isan.chordpro/screen");
+
+  Future<void> _setKeepScreenOn(bool enabled) async {
+    try {
+      await _screenChannel.invokeMethod("setKeepScreenOn", {"enabled": enabled});
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
     _stopPlayback();
-    WakelockPlus.disable();
+    _setKeepScreenOn(false);
     _scrollCtrl.dispose();
     super.dispose();
   }
