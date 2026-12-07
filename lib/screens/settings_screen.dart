@@ -86,7 +86,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 SwitchListTile(
                   value: _current.threeBoxesEnabled,
-                  activeThumbColor: Colors.white,
+                  activeColor: Colors.white,
                   activeTrackColor: const Color(0xFF5865F2),
                   title: const Text(
                     "Aktifkan / Nonaktifkan",
@@ -190,7 +190,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Divider(height: 1, color: Color(0xFF2A2F3A)),
                 SwitchListTile(
                   value: _current.keepScreenAwake,
-                  activeThumbColor: Colors.white,
+                  activeColor: Colors.white,
                   activeTrackColor: const Color(0xFF5865F2),
                   title: const Text(
                     "Layar Tetap Menyala",

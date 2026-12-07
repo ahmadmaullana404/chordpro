@@ -332,7 +332,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                 height: 40,
                                 decoration: BoxDecoration(
                                   color: saved
-                                      ? const Color(0xFF5865F2).withValues(alpha: 0.18)
+                                      ? const Color(0xFF5865F2).withOpacity(0.18)
                                       : const Color(0xFF1A1D24),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
