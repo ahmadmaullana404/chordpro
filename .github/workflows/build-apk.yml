@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Ensure valid Flutter Android v2 project files
+      - name: Ensure valid Flutter Android v2 project files & Gradle compatibility
         run: |
           flutter create --platforms=android --org com.isan.chordpro --project-name chordpro .
           cat << 'MANIFEST' > android/app/src/main/AndroidManifest.xml
@@ -60,6 +60,36 @@ jobs:
               </application>
           </manifest>
           MANIFEST
+
+          cat << 'GRADLE' > android/build.gradle
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          rootProject.buildDir = "../build"
+          subprojects {
+              project.buildDir = "${rootProject.buildDir}/${project.name}"
+              afterEvaluate { project ->
+                  if (project.hasProperty("android")) {
+                      project.android {
+                          if (compileSdkVersion == null) {
+                              compileSdkVersion 34
+                          }
+                      }
+                  }
+              }
+          }
+          subprojects {
+              project.evaluationDependsOn(":app")
+          }
+
+          tasks.register("clean", Delete) {
+              delete rootProject.buildDir
+          }
+          GRADLE
 
       - name: Build Release APK
         run: flutter build apk --release --split-per-abi
